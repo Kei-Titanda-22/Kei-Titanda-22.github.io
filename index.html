@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d34"><title>競馬AI観戦室｜レースボード</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/pages_adapter.js"></script><script defer src="/tables.js"></script><script defer src="/app.js"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="/" aria-label="競馬AI観戦室 ホーム"><i class="track" aria-hidden="true"></i>競馬AI観戦室</a></div></header>
+<main class="wrap">
+<div class="page-title"><h1>レース観戦ボード</h1><div class="refresh"><small id="updated"></small><button id="refresh" type="button"><span aria-hidden="true">↻</span> 更新</button></div></div>
+<a class="report-link" href="/performance">累積成績を見る →</a>
+<section class="chooser" aria-label="レースを選ぶ">
+<label>開催日<input type="date" id="day" min="2026-12-05" value="2026-12-05" required></label>
+<label>競馬場<select id="venue" disabled><option>開催情報待ち</option></select></label>
+<label>レース番号<select id="race" disabled><option>開催情報待ち</option></select></label>
+</section>
+<div id="feedback" role="status" aria-live="polite"></div>
+<div class="hero"><div class="race-info"><p id="hero-date" class="hero-date"></p><div class="race-heading"><h2 id="race-title">開催情報を確認中</h2><span id="race-name" hidden></span></div><p id="race-meta"></p></div>
+<section id="hero-pace" aria-labelledby="pace-title" hidden><div class="pace-heading"><h3 id="pace-title">展開予想</h3><span id="pace-lead"></span></div><div id="pace"></div></section>
+<div class="rails" aria-hidden="true"><i></i><b></b></div></div>
+<section id="compare" class="block">
+<div class="section-head"><h2>予想比較</h2><div class="seg" role="group" aria-label="比較表示"><button id="lead60" type="button" aria-pressed="true">60分前</button><button id="lead10" type="button" aria-pressed="false">10分前</button><button id="leadResult" type="button" aria-pressed="false">結果</button></div></div>
+<div id="comparison"></div>
+<section id="wide-preoff" class="block panel" hidden aria-labelledby="wide-pre-title"><h2 id="wide-pre-title">ワイド期待値・発走10分前</h2><div id="wide-pre-body"></div></section>
+<section id="pace-review" class="panel" hidden aria-label="モデルEの展開答え合わせ"></section>
+</section>
+<section id="evidence" class="block panel"><div class="evidence-head"><h2>モデルEの類似事例</h2><label id="horse-select" hidden>出走馬<select id="horse"></select></label></div><div id="evidence-body"></div></section>
+<section class="block panel" id="result" hidden><h2>確定着順とモデル評価</h2><div id="result-body"></div></section>
+<section class="block panel wide-panel" id="wide" hidden><h2>ワイド9点・5頭BOXの仮想購入</h2><div id="wide-body"></div></section>
+</main><footer class="wrap">競馬AI観戦室 <span>本人PC内の固定記録を表示　/　時刻は日本時間</span></footer>
+</body></html>

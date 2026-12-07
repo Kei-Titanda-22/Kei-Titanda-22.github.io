@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d34"><title>累積成績｜競馬AI観戦室</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/pages_adapter.js"></script><script defer src="/tables.js"></script><script defer src="/performance.js"></script>
+</head><body>
+<header class="mast"><div class="wrap mast-inner"><a class="brand" href="/" aria-label="競馬AI観戦室 ホーム"><i class="track" aria-hidden="true"></i>競馬AI観戦室</a></div></header>
+<main class="wrap">
+<div class="page-title"><h1>累積成績</h1><a class="report-link" id="race-link" href="/#result">競走別の結果へ →</a></div>
+<section class="panel report-filters" aria-label="集計条件">
+<label>集計期間<select id="period"><option value="all">全期間</option><option value="day">日付指定</option><option value="month">月指定</option><option value="year">年指定</option></select></label>
+<label id="value-label" hidden><span id="value-title"></span><input id="value" required></label>
+</section>
+<section class="block panel wide-panel" aria-labelledby="wide-title">
+<h2 id="wide-title">ワイド仮想購入の成績</h2><p id="coverage" class="meta-line" role="status"></p>
+<div id="wide-performance"></div>
+</section>
+<section id="course-report" class="block panel wide-panel" aria-labelledby="course-title" hidden>
+<h2 id="course-title">競馬場・コース別成績</h2><div id="course-venues"></div>
+</section>
+<a class="report-link" id="analysis-link" href="/performance/analysis">詳細分析へ →</a>
+<details id="model-analysis" class="block panel" hidden><summary>D・Eの予測精度と展開予測</summary>
+<label class="report-select">予測時点 <select id="horizon"><option value="10">10分前</option><option value="60">60分前</option></select></label>
+<div id="performance"></div></details>
+</main><footer class="wrap">競馬AI観戦室 <span>本人PC内の保存記録を集計</span></footer>
+</body></html>
