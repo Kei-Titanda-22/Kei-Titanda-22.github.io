@@ -30,15 +30,25 @@ const strategies = [["rank_nine_D","D順位9点・期待値選別"],["rank_nine_
   ["ten_D","人気BOX10組・期待値選別 D"],["ten_E","人気BOX10組・期待値選別 E"],...boxStrategies];
 function strategyTable(el, stats) {
   const table=node("table",null,"strategy-table");
+  const scope=stats.market?.roi;
   const labels=["方式","対象競走","購入点数","的中点数","購入額","払戻額","損益","回収率"];
+  if(scope){
+    const excluded=scope.unknown_condition?"・競走条件不明 "+scope.unknown_condition+"競走を保留":"";
+    el.append(node("p","回収率は新馬戦除外（"+scope.excluded_debut+"競走）"+excluded+
+      "。購入額・払戻額・損益は同じ範囲。購入点数・的中点数は全競走。","note"));
+    labels.splice(4,0,"回収率対象");
+  }
   const body=headRow(table,labels);
   const notes=[];
   for(const [k,title] of strategies) {
     if (!stats[k]) continue;
     const s=stats[k], tr=body.insertRow();
     const ok=s.eligible>0;
-    const values=[title,s.eligible+"/"+s.races,ok||s.tickets?s.tickets+"点":"—",ok?s.hits+"点":"—",ok||s.tickets?money(s.stake):"—",
-      ok?money(s.gross):"—",ok?money(s.gross-s.stake):"—",ok&&s.stake?pct(s.gross/s.stake):"算出不可"];
+    const amounts=s.roi??s, hasAmounts=amounts.eligible>0;
+    const values=[title,s.eligible+"/"+s.races,ok||s.tickets?s.tickets+"点":"—",ok?s.hits+"点":"—"];
+    if(scope)values.push(amounts.eligible+"/"+amounts.races);
+    values.push(hasAmounts||(!scope&&s.tickets)?money(amounts.stake):"—",hasAmounts?money(amounts.gross):"—",
+      hasAmounts?money(amounts.gross-amounts.stake):"—",hasAmounts&&amounts.stake?pct(amounts.gross/amounts.stake):"算出不可");
     values.forEach((x,i)=>{cell(tr,x).dataset.label=labels[i];});
     const reasons=s.reasons||{};
     if(Object.keys(reasons).length) notes.push(title+"　"+Object.entries(reasons).map(([r,n])=>r+" "+n+"競走").join("、"));
