@@ -480,6 +480,7 @@ function wideRace() {
   const ref=wide.first_day_reference;
   el.append(node("h3","この競走の成績"),node("p","1点100円","meta-line"));
   strategyTable(el,wide.strategies);
+  if(wide.locked_wagers)el.append(node("p","以下の買い目・払戻明細は保存済みの記録です。","note"));
   el.append(node("p","人気上位5頭の9組に、4番人気－5番人気を加えたのが10組選別です。各モデルの2頭の3着以内率の単純積で的中確率を近似し、ワイドオッズ下限を掛けた期待回収率が100%を超えた組を購入します。","note"));
   for(const m of ["D","E"])modelTicketTable(el,m,wide.model_ranked?.[m],true);
   ticketDetails(el,ref?{...ref,rows:ref.rows.slice(0,9)}:wide.ten,"人気基準9組選別",!!ref);
