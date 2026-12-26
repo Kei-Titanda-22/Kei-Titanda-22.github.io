@@ -3,6 +3,8 @@ const query=new URLSearchParams(location.search);
 const analysis=location.pathname.replace(/\/$/,"")==="/performance/analysis";
 const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo"}).format(new Date());
 const lengths={day:8,month:6,year:4,all:0};
+const minimumClass=$("minimum-class");
+const venueFilters=new Map();
 let report=null, generation=0, requested="";
 
 function periodInput(raw) {
@@ -36,8 +38,13 @@ function modelPerformance() {
 }
 function venueReport(venue) {
   const detail=node("details",null,"course-venue");
+  const state=venueFilters.get(venue.venue) ?? {open:false,surface:"",distance:""};
+  venueFilters.set(venue.venue,state);
   detail.append(node("summary",venue.venue+"　"+venue.scores.market.races+"競走"));
+  detail.open=state.open;
   detail.addEventListener("toggle",()=>{
+    if(!detail.isConnected)return;
+    state.open=detail.open;
     if(!detail.open || detail.querySelector("select"))return;
     const filters=box("report-filters"), result=box("");
     function picker(label,all){
@@ -49,6 +56,7 @@ function venueReport(venue) {
     const order=["芝","ダート","障害"];
     for(const name of [...new Set([...order,...Object.keys(venue.surfaces)])])
       if(Object.hasOwn(venue.surfaces,name))surface.add(new Option(name,name));
+    if(Object.hasOwn(venue.surfaces,state.surface))surface.value=state.surface;
     function show(){
       const track=venue.surfaces[surface.value];
       result.replaceChildren();
@@ -60,9 +68,11 @@ function venueReport(venue) {
       for(const m of Object.keys(track?.distances || {}).sort((a,b)=>a-b))
         distance.add(new Option(Number(m)>0 ? m+"m" : "距離未収録",m));
       distance.disabled=!track;
+      if(Object.hasOwn(track?.distances || {},state.distance))distance.value=state.distance;
       show();
     }
-    surface.onchange=setTrack; distance.onchange=show;
+    surface.onchange=()=>{state.surface=surface.value;state.distance="";setTrack();};
+    distance.onchange=()=>{state.distance=distance.value;show();};
     detail.append(filters,result);setTrack();
   });
   return detail;
@@ -79,12 +89,15 @@ function draw() {
   const coverage=dates.length?dates.length+"開催日　"+format(dates[0])+(dates.length>1?" ～ "+format(dates.at(-1)):""):"この期間の開催記録はありません";
   $("coverage").textContent=coverage+(analysis?"　／　全方式共通 "+scores.market.races+"競走":"");
   if(dates.length)strategyTable(el,scores);
-  else el.append(node("p","この期間に該当する成績はありません。","empty"));
+  else el.append(node("p",minimumClass && minimumClass.value!=="all" ?
+    "選んだ期間・クラスに該当する成績はありません。" : "この期間に該当する成績はありません。","empty"));
 }
 async function loadPeriod() {
   const period=$("period").value, input=$("value");
   const value=period==="all"?"":input.value.replaceAll("-","");
   const params=new URLSearchParams({period,value});
+  const analysisLinkQuery=params.toString();
+  if(minimumClass && minimumClass.value!=="all")params.set("min_class",minimumClass.value);
   if(requested===params.toString())return;
   const token=++generation;
   report=null;draw();
@@ -94,7 +107,7 @@ async function loadPeriod() {
   }
   requested=params.toString();
   $("race-link").href=period==="day"?"/?day="+value+"#result":"/#result";
-  $("analysis-link").href=(analysis?"/performance":"/performance/analysis")+"?"+params;
+  $("analysis-link").href=(analysis?"/performance":"/performance/analysis")+"?"+analysisLinkQuery;
   history.replaceState(null,"",location.pathname+"?"+params);
   if(analysis)params.set("view","analysis");
   $("coverage").textContent="保存記録を集計中…";
@@ -108,6 +121,9 @@ async function loadPeriod() {
   }catch(error){if(token===generation){requested="";$("coverage").textContent=error.message;}}
 }
 if(Object.hasOwn(lengths,query.get("period")))$("period").value=query.get("period");
+if(minimumClass && Array.from(minimumClass.options).some(option=>option.value===query.get("min_class"))){
+  minimumClass.value=query.get("min_class");
+}
 if(analysis){
   document.title="詳細分析｜競馬AI観戦室";
   document.querySelector("h1").textContent="詳細分析";
@@ -118,5 +134,6 @@ if(analysis){
 periodInput(query.get("value"));
 $("period").onchange=()=>{periodInput();loadPeriod();};
 $("value").oninput=$("value").onchange=loadPeriod;
+if(minimumClass)minimumClass.onchange=loadPeriod;
 $("horizon").onchange=modelPerformance;
 loadPeriod();
